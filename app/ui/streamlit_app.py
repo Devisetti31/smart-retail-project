@@ -1,8 +1,9 @@
 import streamlit as st
 import requests
 import pandas as pd
+from pathlib import Path
 
-API_URL = "https://smart-retail-app-0wxq.onrender.com"
+API_URL = "http://localhost:3121"
 
 # ==========================================
 # PAGE CONFIG & CUSTOM CSS
@@ -15,41 +16,16 @@ st.set_page_config(
 )
 
 # Inject custom CSS for a polished look
-st.markdown("""
-    <style>
-    /* Main container styling */
-    .block-container {
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-    }
-    /* Gradient Title */
-    .main-title {
-        font-size: 3rem;
-        font-weight: 800;
-        background: -webkit-linear-gradient(45deg, #ff4b4b, #ff7676, #ff9a9e);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        margin-bottom: 1rem;
-    }
-    /* Styled cards for metrics */
-    div[data-testid="stMetricValue"] {
-        font-size: 2rem;
-        color: #1f77b4;
-        font-weight: bold;
-    }
-    div[data-testid="stMetric"] {
-        background-color: #f8f9fa;
-        border-radius: 10px;
-        padding: 15px;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        border-left: 5px solid #ff4b4b;
-    }
-    /* Sidebar styling */
-    [data-testid="stSidebar"] {
-        background-color: #f0f2f6;
-    }
-    </style>
-""", unsafe_allow_html=True)
+def local_css(file_name):
+    with open(file_name) as f:
+        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+# Resolve the path relative to the current file
+css_path = Path(__file__).parent / "style.css"
+if css_path.exists():
+    local_css(css_path)
+else:
+    st.warning("CSS file not found. Please ensure style.css is in the same folder.")
 
 # Common Lists
 BRAZILIAN_STATES = [
@@ -69,17 +45,41 @@ CATEGORIES = [
 # ==========================================
 # SIDEBAR NAVIGATION
 # ==========================================
+# SIDEBAR NAVIGATION
+# ==========================================
 with st.sidebar:
-    st.image("https://cdn-icons-png.flaticon.com/512/3081/3081559.png", width=80)
-    st.title("Navigation Menu")
+    # Added the image tag inside the title container
+    st.markdown("""
+        <div class="sidebar-header">
+            <div class="sidebar-title-container">
+                <img src="https://cdn-icons-png.flaticon.com/512/3081/3081559.png" class="sidebar-icon" alt="icon">
+                <span>Smart Retail AI</span>
+            </div>
+        </div>
+    """, unsafe_allow_html=True)
+    
+    # Navigation Menu
     page = st.radio(
-        "Select a Module:",
-        ["🏠 Home", "🚚 Late Delivery Risk", "⏱️ Delivery Duration", 
-         "📝 Review Intelligence", "👥 Customer Segments"]
+        "Navigation",
+        ["🏠 Home", 
+         "🚚 Late Delivery Risk", 
+         "⏱️ Delivery Duration", 
+         "📝 Review Intelligence", 
+         "👥 Customer Segments"],
+        label_visibility="collapsed"
     )
-    st.divider()
-    st.caption("Smart Retail Intelligence v1.0")
-    st.caption("Built with FastAPI & Streamlit")
+    
+    # Spacer
+    st.markdown("<br><br><br><br><br><br>", unsafe_allow_html=True)
+    
+    # Footer
+    st.markdown("""
+        <div class="sidebar-footer">
+            <p>System Status: <span class="status-dot">● Online</span></p>
+            <p>5 Models Loaded</p>
+            <p>v1.0.0</p>
+        </div>
+    """, unsafe_allow_html=True)
 
 # ==========================================
 # PAGE 1: HOME
