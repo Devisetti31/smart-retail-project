@@ -3,7 +3,7 @@ import requests
 import pandas as pd
 from pathlib import Path
 
-API_URL = "http://localhost:3121"
+API_URL = "https://smart-retail-app-0wxq.onrender.com"
 
 # ==========================================
 # PAGE CONFIG & CUSTOM CSS
