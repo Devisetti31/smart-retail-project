@@ -2,7 +2,7 @@ import streamlit as st
 import requests
 import pandas as pd
 
-API_URL = "http://localhost:3121"
+API_URL = "https://smart-retail-app-0wxq.onrender.com"
 
 # ==========================================
 # PAGE CONFIG & CUSTOM CSS
