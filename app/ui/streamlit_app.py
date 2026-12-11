@@ -60,7 +60,7 @@ with st.sidebar:
     
     # Navigation Menu
     page = st.radio(
-        
+        "",
         ["🏠 Home", 
          "🚚 Late Delivery Risk", 
          "⏱️ Delivery Duration", 
