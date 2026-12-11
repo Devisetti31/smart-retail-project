@@ -1,0 +1,50 @@
+# ==========================================
+# Python / Environment
+# ==========================================
+env/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# Jupyter Notebooks
+# ==========================================
+.ipynb_checkpoints/
+
+# ==========================================
+# Data (Do NOT push 100MB of CSVs to GitHub)
+# ==========================================
+data/
+!data/.gitkeep
+
+# ==========================================
+# MLflow (Local tracking files)
+# ==========================================
+mlruns/
+mlflow.db
+
+# ==========================================
+# Model Artifacts
+# ==========================================
+# Uncomment the line below if your .joblib files are > 50MB
+# artifacts/
+!artifacts/.gitkeep
+
+# ==========================================
+# OS / IDE Files
+# ==========================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ==========================================
+# Secrets / Environment Variables
+# ==========================================
+.env
+*.env

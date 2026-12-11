@@ -1,0 +1,26 @@
+# Version control
+.git
+.gitignore
+
+# Local environments
+env/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Data (we only need artifacts, not the raw CSVs)
+data/
+
+# Notebooks
+notebooks/
+*.ipynb
+
+# MLflow local files
+mlruns/
+mlflow.db
+
+# OS specific
+.DS_Store
+
+Narasimha_Smart_Retail_ML_Project_Requirements_Specification.docx
