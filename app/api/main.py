@@ -49,6 +49,15 @@ def load_models():
         print("✅ Loaded NLP Sentiment Model")
     except Exception as e:
         print(f"❌ Failed to load NLP model: {e}")
+    
+    # 5. Time forecasting
+    try:
+        # Adjust the path if your artifacts are stored elsewhere
+        models['sales_forecast'] = joblib.load(ARTIFACT_DIR / "sales_forecast_model.joblib")
+        models['sales_features'] = joblib.load(ARTIFACT_DIR / "last_known_sales_features.joblib")
+        print("✅ Loaded Sales Forecast Model")
+    except Exception as e:
+        print(f"❌ Failed to load Sales Forecast model: {e}")
 
 class LateDeliveryInput(BaseModel):
     estimated_lead_days: int = Field(..., ge=0, le=180)
@@ -91,6 +100,11 @@ class CustomerSegmentInput(BaseModel):
     avg_items_per_order: float = Field(..., ge=1)
     avg_review_score: float = Field(..., ge=1, le=5)
     category_diversity: float = Field(..., ge=1)
+
+# 2. ADD THIS PYDANTIC MODEL
+class ForecastInput(BaseModel):
+    horizon_weeks: int = Field(..., ge=1, le=12, description="Number of weeks to forecast")
+
 
 # --- Endpoints ---
 
@@ -199,4 +213,45 @@ def segment_customer(data: CustomerSegmentInput):
     return {
         "cluster_id": cluster_id,
         "segment_profile": segment_name
+    }
+
+
+
+@app.post("/forecast/sales")
+def forecast_sales(data: ForecastInput):
+    if 'sales_forecast' not in models or 'sales_features' not in models:
+        raise HTTPException(status_code=503, detail="Sales forecasting model or features not loaded")
+    
+    model = models['sales_forecast']
+    current_features = models['sales_features'].copy()
+    
+    predictions = []
+    
+    # Recursive Multi-Step Forecasting
+    for i in range(data.horizon_weeks):
+        # Create a DataFrame for the current step
+        df_step = pd.DataFrame([current_features])
+        
+        # Predict the revenue for this week
+        pred_revenue = float(model.predict(df_step)[0])
+        pred_revenue = max(0, pred_revenue) # Revenue cannot be negative
+        predictions.append(round(pred_revenue, 2))
+        
+        # Update features for the NEXT week (shift lags)
+        current_features['lag_4_weeks'] = current_features['lag_2_weeks']
+        current_features['lag_2_weeks'] = current_features['lag_1_week']
+        current_features['lag_1_week'] = pred_revenue
+        
+        # Update rolling means
+        current_features['rolling_mean_4w'] = (current_features['rolling_mean_4w'] * 3 + pred_revenue) / 4
+        current_features['rolling_mean_8w'] = (current_features['rolling_mean_8w'] * 7 + pred_revenue) / 8
+        
+        # Update calendar features
+        current_features['week_of_year'] = (current_features['week_of_year'] % 52) + 1
+        current_features['is_black_friday'] = 0 # Reset flag
+
+    return {
+        "horizon_weeks": data.horizon_weeks,
+        "forecast": predictions,
+        "note": "Historical Olist data ends in 2018. This is a retrospective estimate based on the trained time-series model."
     }

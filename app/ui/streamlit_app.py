@@ -64,7 +64,8 @@ with st.sidebar:
         ["🏠 Home", 
          "🚚 Late Delivery Risk", 
          "⏱️ Delivery Duration", 
-         "📝 Review Intelligence", 
+         "📝 Review Intelligence",
+          "📈 Sales Forecast", 
          "👥 Customer Segments"],
         label_visibility="collapsed"
     )
@@ -303,6 +304,56 @@ elif page == "👥 Customer Segments":
                     st.divider()
                     st.success(f"**Segment Identified:** {result['segment_profile']}")
                     st.metric(label="Cluster ID", value=result['cluster_id'])
+                else:
+                    st.error(f"API Error: {response.text}")
+            except Exception as e:
+                st.error(f"Connection Error: {e}")
+
+
+
+
+elif page == "📈 Sales Forecast":
+    st.title("📈 Sales Trend & Forecast")
+    st.markdown("Analyze historical sales trends and generate short-horizon revenue estimates.")
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    st.subheader("Historical Weekly Revenue (Sample)")
+    
+    # For UI demonstration, generating mock historical data
+    dates = pd.date_range(start="2018-01-01", periods=30, freq="W")
+    historical_revenue = [150000 + (i * 2500) + (10000 if i % 4 == 0 else 0) for i in range(30)]
+    hist_df = pd.DataFrame({"Revenue": historical_revenue}, index=dates)
+    
+    st.line_chart(hist_df, color="#00C9FF")
+    
+    st.divider()
+    
+    st.subheader("Short-Horizon Estimate")
+    st.markdown("Select how many weeks ahead you want to forecast based on the trained time-series model.")
+    
+    with st.form("forecast_form"):
+        horizon = st.slider("Forecast Horizon (Weeks)", min_value=1, max_value=12, value=4)
+        submit_forecast = st.form_submit_button("Generate Forecast 🔮", use_container_width=True)
+        
+    if submit_forecast:
+        with st.spinner("Calculating time-series forecast..."):
+            try:
+                response = requests.post(f"{API_URL}/forecast/sales", json={"horizon_weeks": horizon}, timeout=10)
+                if response.status_code == 200:
+                    result = response.json()
+                    st.success("Forecast generated successfully!")
+                    
+                    # Display the forecast as a chart
+                    forecast_dates = pd.date_range(start=dates[-1] + pd.Timedelta(weeks=1), periods=horizon, freq="W")
+                    forecast_df = pd.DataFrame({"Estimated Revenue": result['forecast']}, index=forecast_dates)
+                    
+                    st.line_chart(forecast_df, color="#92FE9D")
+                    
+                    st.write("### Weekly Breakdown")
+                    st.dataframe(forecast_df.style.format("R$ {:.2f}"), use_container_width=True)
+                    
+                    st.caption(f"ℹ️ {result['note']}")
+                    
                 else:
                     st.error(f"API Error: {response.text}")
             except Exception as e:
