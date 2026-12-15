@@ -155,55 +155,44 @@ header {visibility: hidden;}
     box-shadow: 0 6px 20px rgba(0, 201, 255, 0.6);
 }
 
-/* The container for radio buttons */
-[data-testid="stSidebar"] .stRadio > div {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+/* Full-width sidebar navigation buttons */
+[data-testid="stSidebar"] .stButton {
+    width: 100%;
+    margin: 0 0 10px;
 }
 
-/* The clickable label */
-[data-testid="stSidebar"] .stRadio label {
-    background-color: #1F2937;
-    padding: 12px 16px;
-    border-radius: 8px;
-    border: 1px solid #374151;
-    transition: all 0.2s ease;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-}
-
-/* FORCE the text inside the label to be visible */
-[data-testid="stSidebar"] .stRadio label p, 
-[data-testid="stSidebar"] .stRadio label div[data-testid="stMarkdownContainer"] {
-    color: #F3F4F6 !important;
-    font-weight: 600 !important;
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 12px 16px !important;
+    border-radius: 8px !important;
     font-size: 1rem !important;
-    margin: 0 !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    transition: all 0.2s ease !important;
 }
 
-/* Hover effect */
-[data-testid="stSidebar"] .stRadio label:hover {
-    background-color: #374151;
-    border-color: #4B5563;
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {
+    background: #1F2937 !important;
+    color: #F3F4F6 !important;
+    border: 1px solid #374151 !important;
+    box-shadow: none !important;
 }
 
-/* Active/Selected state */
-[data-testid="stSidebar"] .stRadio label:has(input:checked) {
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover {
+    background: #374151 !important;
+    border-color: #4B5563 !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {
     background: linear-gradient(90deg, #2563EB, #3B82F6) !important;
-    border-color: #2563EB !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-/* Force text to be white when selected */
-[data-testid="stSidebar"] .stRadio label:has(input:checked) p {
     color: #FFFFFF !important;
-}
-
-/* Optional: Hide the actual radio circle icon to make it look like a button menu */
-[data-testid="stSidebar"] .stRadio input[type="radio"] {
-    display: none;
+    border: 1px solid #2563EB !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3) !important;
 }
 
 /* Footer */

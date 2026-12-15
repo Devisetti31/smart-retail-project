@@ -59,16 +59,28 @@ with st.sidebar:
     """, unsafe_allow_html=True)
     
     # Navigation Menu
-    page = st.radio(
-        "===== Navigation Bar =====",
-        ["🏠 Home", 
-         "🚚 Late Delivery Risk", 
-         "⏱️ Delivery Duration", 
-         "📝 Review Intelligence",
-          "📈 Sales Forecast", 
-         "👥 Customer Segments"],
-        label_visibility="collapsed"
-    )
+    nav_items = [
+        "🏠 Home",
+        "🚚 Late Delivery Risk",
+        "⏱️ Delivery Duration",
+        "📝 Review Intelligence",
+        "📈 Sales Forecast",
+        "👥 Customer Segments",
+    ]
+
+    if "page" not in st.session_state:
+        st.session_state.page = "🏠 Home"
+
+    page = st.session_state.page
+    for index, item in enumerate(nav_items):
+        if st.button(
+            item,
+            key=f"nav_{index}",
+            type="primary" if page == item else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state.page = item
+            page = item
     
     # Spacer
     st.markdown("<br><br><br><br><br><br>", unsafe_allow_html=True)
